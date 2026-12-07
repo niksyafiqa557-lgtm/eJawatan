@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Permohonan Jawatan Kosong | Majlis Daerah Pasir Puteh (MDPP)</title>
+    <meta name="description" content="Portal permohonan jawatan kosong Majlis Daerah Pasir Puteh (MDPP), Kelantan.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style type="text/tailwindcss">
+        @theme {
+            --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+            --color-kelantan-red: #c8102e;
+            --color-kelantan-darkred: #8b0000;
+            --color-kelantan-gold: #fdb913;
+            --color-kelantan-dark: #1a1a1a;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="config.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="app.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Official Bar -->
+    <div class="bg-kelantan-dark text-white text-xs py-2 px-4 no-print">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center space-x-4">
+                <span><i class="fas fa-landmark text-kelantan-gold mr-1.5"></i>Portal Rasmi Kerjaya Pihak Berkuasa Tempatan Negeri Kelantan</span>
+                <span class="hidden md:inline text-slate-400">|</span>
+                <span class="hidden md:inline"><i class="fas fa-clock text-kelantan-gold mr-1"></i>Ahad – Khamis: 8.00 Pagi – 5.00 Petang</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="tel:097866222" class="hover:text-kelantan-gold transition"><i class="fas fa-phone mr-1"></i>09-786 6222</a>
+                <a href="mailto:perjawatan@mdpp.gov.my" class="hover:text-kelantan-gold transition"><i class="fas fa-envelope mr-1"></i>perjawatan@mdpp.gov.my</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header & Navigation -->
+    <header class="bg-white shadow-sm sticky top-0 z-40 border-b border-slate-200 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <button type="button" data-tab="senarai" class="flex items-center space-x-3.5 text-left" aria-label="Laman utama">
+                    <div class="w-12 h-12 rounded-xl bg-linear-to-br from-kelantan-red to-kelantan-darkred flex items-center justify-center shadow-md border-2 border-kelantan-gold">
+                        <i class="fas fa-shield-alt text-kelantan-gold text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-kelantan-red block">Sistem e-Perjawatan</span>
+                        <span class="block text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">MAJLIS DAERAH PASIR PUTEH</span>
+                        <span class="text-xs text-slate-500 hidden sm:block">16800 Pasir Puteh, Kelantan Darul Naim</span>
+                    </div>
+                </button>
+
+                <nav class="hidden md:flex space-x-8 h-full" aria-label="Menu utama">
+                    <button data-tab="senarai" class="nav-btn tab-active inline-flex items-center px-1 pt-1 text-sm transition"><i class="fas fa-briefcase mr-2"></i>Senarai Kekosongan</button>
+                    <button data-tab="mohon" class="nav-btn inline-flex items-center px-1 pt-1 text-sm font-medium text-slate-600 hover:text-kelantan-red transition"><i class="fas fa-file-signature mr-2"></i>Borang Permohonan</button>
+                    <button data-tab="semak" class="nav-btn inline-flex items-center px-1 pt-1 text-sm font-medium text-slate-600 hover:text-kelantan-red transition"><i class="fas fa-search mr-2"></i>Semak Status</button>
+                    <button data-tab="panduan" class="nav-btn inline-flex items-center px-1 pt-1 text-sm font-medium text-slate-600 hover:text-kelantan-red transition"><i class="fas fa-info-circle mr-2"></i>Syarat Am &amp; Panduan</button>
+                </nav>
+
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" aria-label="Buka menu" aria-expanded="false" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100"><i class="fas fa-bars text-xl"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-4 space-y-1">
+            <button data-tab="senarai" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Senarai Kekosongan</button>
+            <button data-tab="mohon" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Borang Permohonan</button>
+            <button data-tab="semak" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Semak Status Permohonan</button>
+            <button data-tab="panduan" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Syarat Am &amp; Panduan</button>
+        </div>
+    </header>
+
+    <!-- System notice (configuration / closed advert / load error) -->
+    <div id="app-notice" class="hidden no-print"></div>
+
+    <main class="grow">
+
+        <!-- SECTION 1: SENARAI JAWATAN KOSONG -->
+        <section id="section-senarai">
+            <div class="bg-linear-to-r from-kelantan-darkred via-kelantan-red to-red-700 text-white py-12 px-4 relative overflow-hidden no-print">
+                <div class="max-w-7xl mx-auto relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+                    <div class="max-w-2xl">
+                        <div class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-kelantan-gold text-xs font-bold mb-4 border border-white/20">
+                            <span class="w-2 h-2 rounded-full bg-kelantan-gold mr-2 animate-pulse"></span>
+                            <span id="hero-bil">IKLAN KEKOSONGAN JAWATAN</span>
+                        </div>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">Sertai Warga Kerja Majlis Daerah Pasir Puteh</h2>
+                        <p class="text-red-100 text-sm sm:text-base leading-relaxed mb-6">
+                            Warganegara Malaysia (keutamaan kepada rakyat Negeri Kelantan) yang berkelayakan dipelawa untuk mengisi kekosongan jawatan tetap dan kontrak di Majlis Daerah Pasir Puteh.
+                        </p>
+                        <div class="flex flex-wrap gap-3">
+                            <button data-tab="mohon" class="bg-kelantan-gold hover:bg-yellow-400 text-slate-900 font-bold px-6 py-3 rounded-xl shadow-lg transition hover:-translate-y-0.5 text-sm"><i class="fas fa-paper-plane mr-2"></i>Mohon Sekarang</button>
+                            <button data-tab="semak" class="bg-white/15 hover:bg-white/25 text-white font-semibold px-6 py-3 rounded-xl backdrop-blur-sm border border-white/30 transition text-sm"><i class="fas fa-clipboard-check mr-2"></i>Semak Status Permohonan</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6 w-full lg:w-96 text-white shadow-xl">
+                        <h3 class="font-bold text-kelantan-gold text-sm uppercase tracking-wider mb-3 flex items-center"><i class="fas fa-calendar-alt mr-2"></i>Tarikh Penting Pengambilan</h3>
+                        <ul class="space-y-3 text-sm">
+                            <li class="flex justify-between border-b border-white/15 pb-2"><span class="text-red-100">Tarikh Iklan Dibuka:</span><span id="hero-buka" class="font-bold">–</span></li>
+                            <li class="flex justify-between border-b border-white/15 pb-2"><span class="text-red-100">Tarikh Tutup Permohonan:</span><span id="hero-tutup" class="font-bold text-kelantan-gold">–</span></li>
+                            <li class="flex justify-between"><span class="text-red-100">Jumlah Kekosongan:</span><span id="hero-jumlah" class="font-bold">–</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-8 flex flex-col md:flex-row gap-4 justify-between items-center no-print">
+                    <div class="relative w-full md:w-96">
+                        <i class="fas fa-search absolute left-3.5 top-3.5 text-slate-400"></i>
+                        <input type="search" id="search-job" placeholder="Cari nama jawatan atau gred (cth: N29, Penguat Kuasa)..." aria-label="Cari jawatan"
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-kelantan-red">
+                    </div>
+                    <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                        <select id="filter-kumpulan" aria-label="Kumpulan perkhidmatan" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-kelantan-red">
+                            <option value="all">Semua Kumpulan Perkhidmatan</option>
+                        </select>
+                        <select id="filter-taraf" aria-label="Taraf jawatan" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-kelantan-red">
+                            <option value="all">Semua Taraf Jawatan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="jobs-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500"><i class="fas fa-spinner fa-spin mr-2"></i>Memuatkan senarai jawatan...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: BORANG PERMOHONAN -->
+        <section id="section-mohon" class="hidden scroll-mt-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div id="form-closed" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-10 text-center">
+                <i class="fas fa-lock text-3xl text-slate-400 mb-3"></i>
+                <h2 class="text-xl font-extrabold text-slate-900 mb-1">Permohonan Tidak Dibuka</h2>
+                <p id="form-closed-msg" class="text-sm text-slate-600"></p>
+            </div>
+
+            <div id="form-wrapper" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-900 text-white px-6 py-5 flex flex-wrap justify-between items-center gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-kelantan-gold">Borang MDPP-PERJ-01</span>
+                        <h2 class="text-xl font-bold">Borang Permohonan Jawatan Kosong</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="step-badge px-3 py-1 rounded-full bg-kelantan-red font-bold">1. Jawatan &amp; Peribadi</span>
+                        <span class="step-badge px-3 py-1 rounded-full bg-slate-700 text-slate-300">2. Akademik</span>
+                        <span class="step-badge px-3 py-1 rounded-full bg-slate-700 text-slate-300">3. Pengalaman &amp; Dokumen</span>
+                        <span class="step-badge px-3 py-1 rounded-full bg-slate-700 text-slate-300">4. Pengakuan</span>
+                    </div>
+                </div>
+
+                <form id="application-form" class="p-6 sm:p-8" novalidate>
+
+                    <!-- STEP 1 -->
+                    <div id="form-step-1" class="space-y-6">
+                        <div class="bg-amber-50 border-l-4 border-kelantan-gold p-4 rounded-r-xl text-sm text-amber-900">
+                            <p class="font-bold"><i class="fas fa-exclamation-triangle mr-1.5"></i>Perhatian kepada Pemohon:</p>
+                            <p class="mt-1">Sila pastikan semua maklumat bertanda (<span class="text-red-600 font-bold">*</span>) diisi dengan tepat mengikut Kad Pengenalan dan sijil rasmi. Setiap pemohon hanya boleh menghantar <strong>satu (1) permohonan</strong> bagi iklan ini.</p>
+                        </div>
+
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900 border-b pb-2 mb-4">A. Pilihan Jawatan Dipohon</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="input-jawatan-1" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Jawatan Pilihan Pertama <span class="text-red-600">*</span></label>
+                                    <select id="input-jawatan-1" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                                        <option value="">-- Sila Pilih Jawatan --</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="input-jawatan-2" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Jawatan Pilihan Kedua (Opsional)</label>
+                                    <select id="input-jawatan-2" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                                        <option value="">-- Tiada Pilihan Kedua --</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900 border-b pb-2 mb-4">B. Maklumat Peribadi Pemohon</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="md:col-span-2">
+                                    <label for="input-nama" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Nama Penuh (Seperti dalam Kad Pengenalan) <span class="text-red-600">*</span></label>
+                                    <input type="text" id="input-nama" required maxlength="150" autocomplete="name" placeholder="CONTOH: AHMAD BIN ABDULLAH" class="w-full uppercase border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                                </div>
+                                <div>
+                                    <label for="input-ic" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">No. Kad Pengenalan (12 Digit tanpa '-') <span class="text-red-600">*</span></label>
+                                    <input type="text" id="input-ic" required maxlength="12" inputmode="numeric" pattern="[0-9]{12}" autocomplete="off" placeholder="980512035421" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                                    <span id="ic-helper" class="text-xs text-slate-500 mt-1 block">Tarikh lahir &amp; umur akan dijana automatik.</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="input-dob" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Tarikh Lahir</label>
+                                        <input type="text" id="input-dob" readonly class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-600">
+                                    </div>
+                                    <div>
+                                        <label for="input-umur" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Umur <span id="umur-label" class="normal-case font-normal text-slate-500"></span></label>
+                                        <input type="text" id="input-umur" readonly class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-600">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="input-jantina" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Jantina <span class="text-red-600">*</span></label>
+                                    <select id="input-jantina" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                                        <option value="">-- Pilih --</option>
+                                        <option value="Lelaki">Lelaki</option>
+                                        <option value="Perempuan">Perempuan</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="input-negeri-lahir" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Negeri Kelahiran <span class="text-red-600">*</span></label>
+                                    <select id="input-negeri-lahir" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                                        <option value="Kelantan">Kelantan Darul Naim</option>
+                                        <option value="Terengganu">Terengganu</option>
+                                        <option value="Pahang">Pahang</option>
+                                        <option value="Selangor">Selangor</option>
+                                        <option value="W.P. Kuala Lumpur">W.P. Kuala Lumpur</option>
+                                        <option value="W.P. Putrajaya">W.P. Putrajaya</option>
+                                        <option value="W.P. Labuan">W.P. Labuan</option>
+                                        <option value="Johor">Johor</option>
+                                        <option value="Kedah">Kedah</option>
+                                        <option value="Perak">Perak</option>
+                                        <option value="Pulau Pinang">Pulau Pinang</option>
+                                        <option value="Negeri Sembilan">Negeri Sembilan</option>
+                                        <option value="Melaka">Melaka</option>
+                                        <option value="Perlis">Perlis</option>
+                                        <option value="Sabah">Sabah</option>
+                                        <option value="Sarawak">Sarawak</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="input-telefon" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">No. Telefon Bimbit <span class="text-red-600">*</span></label>
+                                    <input type="tel" id="input-telefon" required maxlength="16" autocomplete="tel" placeholder="0139876543" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                                </div>
+                                <div>
+                                    <label for="input-emel" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Alamat E-mel Aktif <span class="text-red-600">*</span></label>
+                                    <input type="email" id="input-emel" required maxlength="150" autocomplete="email" placeholder="ahmad@emel.com" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label for="input-alamat" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Alamat Surat-Menyurat Terkini <span class="text-red-600">*</span></label>
+                                    <textarea id="input-alamat" required maxlength="500" rows="2" autocomplete="street-address" placeholder="Lot 123, Kampung Cherang Ruku, 16700 Pasir Puteh, Kelantan" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none"></textarea>
+                                </div>
+                                <div>
+                                    <span class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Lesen Memandu Dimiliki</span>
+                                    <div class="flex flex-wrap gap-3 pt-1 text-sm">
+                                        <label class="inline-flex items-center"><input type="checkbox" name="lesen" value="B2" class="rounded mr-1.5 accent-kelantan-red"> B2</label>
+                                        <label class="inline-flex items-center"><input type="checkbox" name="lesen" value="B" class="rounded mr-1.5 accent-kelantan-red"> B</label>
+                                        <label class="inline-flex items-center"><input type="checkbox" name="lesen" value="D" class="rounded mr-1.5 accent-kelantan-red"> D / DA</label>
+                                        <label class="inline-flex items-center"><input type="checkbox" name="lesen" value="E" class="rounded mr-1.5 accent-kelantan-red"> E</label>
+                                        <label class="inline-flex items-center"><input type="checkbox" name="lesen" value="GDL" class="rounded mr-1.5 accent-kelantan-red"> GDL</label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="input-status-awam" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Status Perkhidmatan Awam</label>
+                                    <select id="input-status-awam" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                                        <option value="Bukan Kakitangan Kerajaan">Bukan Kakitangan Kerajaan</option>
+                                        <option value="Kakitangan Kerajaan / PBT (Tetap)">Kakitangan Kerajaan / PBT (Tetap)</option>
+                                        <option value="Kakitangan Kerajaan / PBT (Kontrak)">Kakitangan Kerajaan / PBT (Kontrak)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end pt-4 border-t">
+                            <button type="button" data-step="2" class="bg-kelantan-red hover:bg-kelantan-darkred text-white font-bold px-6 py-2.5 rounded-xl transition">Seterusnya: Kelayakan Akademik <i class="fas fa-arrow-right ml-2"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2 -->
+                    <div id="form-step-2" class="hidden space-y-6">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900 border-b pb-2 mb-4">C. Keputusan Peperiksaan SPM / SVM (Wajib Diisi)</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                                <div>
+                                    <label for="input-spm-tahun" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Tahun Peperiksaan SPM <span class="text-red-600">*</span></label>
+                                    <input type="number" id="input-spm-tahun" required min="1980" placeholder="2016" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                                </div>
+                                <div>
+                                    <label for="input-spm-bm" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Gred Bahasa Melayu <span class="text-red-600">*</span></label>
+                                    <select id="input-spm-bm" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                                        <option value="">-- Pilih --</option>
+                                        <option value="A">A+ / A / A- (Cemerlang)</option>
+                                        <option value="B">B+ / B (Kepujian Tinggi)</option>
+                                        <option value="C">C+ / C (Kepujian)</option>
+                                        <option value="D">D / E (Lulus)</option>
+                                        <option value="G">G (Gagal)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="input-spm-sejarah" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Gred Sejarah <span class="text-red-600">*</span></label>
+                                    <select id="input-spm-sejarah" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                                        <option value="">-- Pilih --</option>
+                                        <option value="A">A+ / A / A-</option>
+                                        <option value="B">B+ / B</option>
+                                        <option value="C">C+ / C</option>
+                                        <option value="D">D / E (Lulus)</option>
+                                        <option value="G">G (Gagal)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <div class="flex justify-between items-center mb-3">
+                                    <span class="text-xs font-bold uppercase text-slate-700">Subjek Lain (Matematik, Bahasa Inggeris, Sains, dll.)</span>
+                                    <button type="button" id="add-spm-row" class="text-xs bg-slate-800 text-white px-3 py-1.5 rounded-lg hover:bg-slate-700"><i class="fas fa-plus mr-1"></i>Tambah Subjek</button>
+                                </div>
+                                <div id="spm-subjects-container" class="space-y-2"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900 border-b pb-2 mb-4">D. Kelayakan Pengajian Tinggi (Diploma / Ijazah / SKM - Jika Ada)</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="input-ipt-tahap" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Tahap Kelayakan Tertinggi</label>
+                                    <select id="input-ipt-tahap" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                                        <option value="Tiada (SPM / PT3 Sahaja)">Tiada (SPM / PT3 Sahaja)</option>
+                                        <option value="Sijil Kemahiran Malaysia (SKM)">Sijil Kemahiran Malaysia (SKM)</option>
+                                        <option value="STPM / STAM / Matrikulasi">STPM / STAM / Matrikulasi</option>
+                                        <option value="Diploma">Diploma</option>
+                                        <option value="Ijazah Sarjana Muda">Ijazah Sarjana Muda</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="input-ipt-nama" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Nama Institusi / Universiti</label>
+                                    <input type="text" id="input-ipt-nama" maxlength="150" placeholder="Cth: Universiti Teknologi MARA (UiTM)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                                </div>
+                                <div>
+                                    <label for="input-ipt-bidang" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Bidang Pengkhususan</label>
+                                    <input type="text" id="input-ipt-bidang" maxlength="150" placeholder="Cth: Diploma Pentadbiran Awam" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                                </div>
+                                <div>
+                                    <label for="input-ipt-cgpa" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">CGPA / Purata Nilai Gred</label>
+                                    <input type="text" id="input-ipt-cgpa" maxlength="20" placeholder="Cth: 3.45" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between pt-4 border-t">
+                            <button type="button" data-step="1" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-5 py-2.5 rounded-xl transition"><i class="fas fa-arrow-left mr-2"></i>Kembali</button>
+                            <button type="button" data-step="3" class="bg-kelantan-red hover:bg-kelantan-darkred text-white font-bold px-6 py-2.5 rounded-xl transition">Seterusnya: Pengalaman &amp; Dokumen <i class="fas fa-arrow-right ml-2"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3 -->
+                    <div id="form-step-3" class="hidden space-y-6">
+                        <div>
+                            <div class="flex justify-between items-center border-b pb-2 mb-4">
+                                <h3 class="text-base font-bold text-slate-900">E. Pengalaman Kerja Terdahulu / Semasa</h3>
+                                <button type="button" id="add-exp-row" class="text-xs bg-slate-800 text-white px-3 py-1.5 rounded-lg hover:bg-slate-700"><i class="fas fa-plus mr-1"></i>Tambah Rekod Kerja</button>
+                            </div>
+                            <div id="experience-container" class="space-y-3"></div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900 border-b pb-2 mb-4">F. Muat Naik Dokumen Sokongan (Format PDF / JPG / PNG, Maks 5MB)</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 hover:border-kelantan-red transition bg-slate-50">
+                                    <label for="file-ic" class="block text-xs font-bold text-slate-800 mb-1">1. Salinan Kad Pengenalan &amp; Sijil Lahir <span class="text-red-600">*</span></label>
+                                    <input type="file" id="file-ic" data-doc="ic" required accept=".pdf,.jpg,.jpeg,.png" class="doc-input text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-kelantan-red file:text-white hover:file:bg-kelantan-darkred cursor-pointer">
+                                    <span data-doc-status="ic" class="block text-[11px] text-slate-500 mt-1.5">Belum ada fail dipilih</span>
+                                </div>
+                                <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 hover:border-kelantan-red transition bg-slate-50">
+                                    <label for="file-sijil" class="block text-xs font-bold text-slate-800 mb-1">2. Salinan Sijil SPM / Diploma / Ijazah <span class="text-red-600">*</span></label>
+                                    <input type="file" id="file-sijil" data-doc="sijil" required accept=".pdf,.jpg,.jpeg,.png" class="doc-input text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-kelantan-red file:text-white hover:file:bg-kelantan-darkred cursor-pointer">
+                                    <span data-doc-status="sijil" class="block text-[11px] text-slate-500 mt-1.5">Belum ada fail dipilih</span>
+                                </div>
+                                <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 hover:border-kelantan-red transition bg-slate-50">
+                                    <label for="file-gambar" class="block text-xs font-bold text-slate-800 mb-1">3. Gambar Berukuran Pasport Terkini (JPG / PNG) <span class="text-red-600">*</span></label>
+                                    <input type="file" id="file-gambar" data-doc="gambar" required accept=".jpg,.jpeg,.png" class="doc-input text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-kelantan-red file:text-white hover:file:bg-kelantan-darkred cursor-pointer">
+                                    <span data-doc-status="gambar" class="block text-[11px] text-slate-500 mt-1.5">Belum ada fail dipilih</span>
+                                </div>
+                                <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 hover:border-kelantan-red transition bg-slate-50">
+                                    <label for="file-resume" class="block text-xs font-bold text-slate-800 mb-1">4. Resume Lengkap &amp; Sijil Kokurikulum (PDF, Opsional)</label>
+                                    <input type="file" id="file-resume" data-doc="resume" accept=".pdf" class="doc-input text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-700 file:text-white hover:file:bg-slate-800 cursor-pointer">
+                                    <span data-doc-status="resume" class="block text-[11px] text-slate-500 mt-1.5">Belum ada fail dipilih</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between pt-4 border-t">
+                            <button type="button" data-step="2" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-5 py-2.5 rounded-xl transition"><i class="fas fa-arrow-left mr-2"></i>Kembali</button>
+                            <button type="button" data-step="4" class="bg-kelantan-red hover:bg-kelantan-darkred text-white font-bold px-6 py-2.5 rounded-xl transition">Seterusnya: Semak &amp; Pengakuan <i class="fas fa-arrow-right ml-2"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 4 -->
+                    <div id="form-step-4" class="hidden space-y-6">
+                        <h3 class="text-base font-bold text-slate-900 border-b pb-2">G. Ringkasan Permohonan &amp; Pengakuan</h3>
+
+                        <div id="review-summary" class="bg-slate-50 p-5 rounded-xl border border-slate-200 text-sm space-y-2"></div>
+
+                        <div class="bg-red-50 border border-red-200 rounded-xl p-5 space-y-3">
+                            <h4 class="font-bold text-kelantan-darkred text-sm uppercase">Pengakuan Pemohon</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed">
+                                Saya mengaku bahawa segala maklumat yang diberikan dalam borang permohonan ini adalah benar dan tepat. Saya memahami bahawa sekiranya terdapat sebarang maklumat palsu atau tidak benar, Majlis Daerah Pasir Puteh (MDPP) berhak menolak permohonan ini atau membatalkan tawaran pelantikan serta-merta.
+                            </p>
+                            <p class="text-xs text-slate-700 leading-relaxed">
+                                <strong>Notis Privasi (PDPA 2010):</strong> Maklumat peribadi dan dokumen yang dikemukakan dikumpul oleh MDPP untuk tujuan pengambilan dan pemprosesan permohonan jawatan sahaja, dan hanya boleh dicapai oleh pegawai yang diberi kuasa.
+                            </p>
+                            <label class="flex items-start space-x-3 pt-2 cursor-pointer">
+                                <input type="checkbox" id="input-pengakuan" required class="mt-1 rounded accent-kelantan-red">
+                                <span class="text-xs font-bold text-slate-900">Saya bersetuju dan mengesahkan pengakuan di atas.</span>
+                            </label>
+                        </div>
+
+                        <div id="submit-error" class="hidden bg-red-50 border border-red-300 text-red-800 text-sm rounded-xl p-4" role="alert"></div>
+
+                        <div class="flex justify-between pt-4 border-t">
+                            <button type="button" data-step="3" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-5 py-2.5 rounded-xl transition"><i class="fas fa-arrow-left mr-2"></i>Kembali</button>
+                            <button type="submit" id="submit-btn" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold px-8 py-3 rounded-xl shadow-lg transition"><i class="fas fa-check-circle mr-2"></i>Hantar Permohonan Rasmi</button>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </section>
+
+        <!-- SECTION 3: SEMAK STATUS -->
+        <section id="section-semak" class="hidden max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="text-center max-w-xl mx-auto mb-8">
+                    <div class="w-14 h-14 bg-red-50 text-kelantan-red rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl"><i class="fas fa-search-location"></i></div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Semakan Status Permohonan</h2>
+                    <p class="text-sm text-slate-500 mt-1">Masukkan No. Kad Pengenalan <strong>dan</strong> No. Rujukan Permohonan yang tertera pada slip akuan penerimaan anda.</p>
+                </div>
+
+                <form id="status-form" class="max-w-lg mx-auto space-y-3 mb-8">
+                    <input type="text" id="status-ic" required maxlength="12" inputmode="numeric" pattern="[0-9]{12}" autocomplete="off" placeholder="No. Kad Pengenalan (12 digit tanpa '-')" aria-label="No. Kad Pengenalan"
+                        class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                    <input type="text" id="status-ref" required maxlength="30" autocomplete="off" placeholder="No. Rujukan (cth: MDPP-2026-A1B2C3D4)" aria-label="No. Rujukan" style="text-transform:uppercase"
+                        class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-kelantan-red focus:outline-none">
+                    <button type="submit" id="status-btn" class="w-full bg-kelantan-red hover:bg-kelantan-darkred disabled:opacity-60 text-white font-bold px-6 py-3 rounded-xl transition">Semak Sekarang</button>
+                </form>
+
+                <div id="status-result-container" class="hidden border-t pt-6" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: PANDUAN -->
+        <section id="section-panduan" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 space-y-6">
+                <h2 class="text-2xl font-extrabold text-slate-900 border-b pb-4">Syarat Am &amp; Tatacara Permohonan Jawatan MDPP</h2>
+                <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <h3 class="font-bold text-slate-900 mb-2">1. Syarat Kelayakan Am</h3>
+                        <ul class="list-disc pl-5 space-y-1.5">
+                            <li>Pemohon hendaklah terdiri daripada <strong>Warganegara Malaysia</strong>. Keutamaan diberikan kepada rakyat Negeri Kelantan Darul Naim.</li>
+                            <li>Berumur tidak kurang dari <strong>18 tahun</strong> pada tarikh tutup iklan jawatan.</li>
+                            <li>Memiliki Kepujian (sekurang-kurangnya Gred C) dalam subjek Bahasa Melayu pada peringkat Sijil Pelajaran Malaysia (SPM) / Sijil Vokasional Malaysia (SVM) atau kelulusan yang diiktiraf setaraf dengannya oleh Kerajaan.</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <h3 class="font-bold text-slate-900 mb-2">2. Pegawai Sedang Berkhidmat</h3>
+                        <p>Pegawai-pegawai yang sedang berkhidmat dalam Perkhidmatan Awam, Badan-Badan Berkanun atau Pihak Berkuasa Tempatan (PBT) hendaklah mengemukakan permohonan melalui Ketua Jabatan masing-masing mengikut Peraturan-Peraturan Pegawai Awam (Pelantikan, Kenaikan Pangkat dan Penamatan Perkhidmatan) 2012.</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <h3 class="font-bold text-slate-900 mb-2">3. Catatan Penting Panggilan Temu Duga</h3>
+                        <ul class="list-disc pl-5 space-y-1.5">
+                            <li>Hanya calon-calon yang layak selepas tapisan sahaja akan dipanggil untuk menghadiri ujian fizikal (jika berkaitan) dan temu duga.</li>
+                            <li>Pemohon-pemohon yang tidak menerima sebarang jawapan selepas <strong>enam (6) bulan</strong> dari tarikh iklan ditutup hendaklah menganggap permohonan mereka tidak berjaya.</li>
+                            <li>Segala perbelanjaan berhubung dengan permohonan dan temu duga ini tidak akan ditanggung oleh Majlis Daerah Pasir Puteh.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: DETAIL JAWATAN -->
+    <div id="job-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center sticky top-0">
+                <div>
+                    <span id="modal-gred" class="text-xs font-bold text-kelantan-gold uppercase"></span>
+                    <h3 id="modal-title" class="text-lg font-bold"></h3>
+                </div>
+                <button type="button" data-close="job-modal" aria-label="Tutup" class="text-slate-400 hover:text-white text-xl"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-6 space-y-4 text-sm text-slate-700">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div><span class="text-xs text-slate-500 block">Taraf Jawatan</span><span id="modal-taraf" class="font-bold text-slate-900"></span></div>
+                    <div><span class="text-xs text-slate-500 block">Kekosongan</span><span id="modal-kekosongan" class="font-bold text-slate-900"></span></div>
+                    <div class="col-span-2 sm:col-span-1"><span class="text-xs text-slate-500 block">Jadual Gaji</span><span id="modal-gaji" class="font-bold text-emerald-700"></span></div>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-1.5">Syarat Lantikan:</h4>
+                    <ul id="modal-syarat" class="list-disc pl-5 space-y-1.5 text-slate-600"></ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-1.5">Deskripsi Tugas Utama:</h4>
+                    <p id="modal-tugas" class="text-slate-600 leading-relaxed"></p>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 border-t flex justify-end gap-3">
+                <button type="button" data-close="job-modal" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold hover:bg-slate-100">Tutup</button>
+                <button type="button" id="modal-apply-btn" class="px-5 py-2 rounded-xl bg-kelantan-red hover:bg-kelantan-darkred text-white text-sm font-bold">Mohon Jawatan Ini <i class="fas fa-arrow-right ml-1.5"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SLIP PENGESAHAN -->
+    <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+        <div class="bg-white rounded-2xl max-w-xl w-full max-h-[95vh] overflow-y-auto shadow-2xl">
+            <div class="bg-emerald-600 text-white p-6 text-center no-print">
+                <div class="w-14 h-14 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl"><i class="fas fa-check"></i></div>
+                <h3 id="receipt-title" class="text-xl font-extrabold">Permohonan Berjaya Dihantar!</h3>
+                <p class="text-emerald-100 text-xs mt-1">Sila simpan atau cetak slip ini. Anda memerlukan No. Rujukan untuk menyemak status.</p>
+            </div>
+            <div class="p-6 space-y-4 text-sm" id="receipt-content"></div>
+            <div class="px-6 py-4 bg-slate-50 border-t flex justify-between items-center no-print">
+                <button type="button" id="print-btn" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-4 py-2 rounded-xl text-xs"><i class="fas fa-print mr-1.5"></i>Cetak Slip</button>
+                <button type="button" id="receipt-done-btn" class="bg-kelantan-red hover:bg-kelantan-darkred text-white font-bold px-5 py-2 rounded-xl text-xs">Selesai &amp; Semak Status</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-kelantan-dark text-slate-300 py-10 px-4 mt-16 border-t-4 border-kelantan-red no-print">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
+            <div>
+                <h4 class="text-white font-bold text-base mb-3">Majlis Daerah Pasir Puteh</h4>
+                <p class="text-slate-400 text-xs leading-relaxed">Bahagian Pengurusan Sumber Manusia,<br>Majlis Daerah Pasir Puteh,<br>16800 Pasir Puteh, Kelantan Darul Naim.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold text-base mb-3">Pautan Pantas</h4>
+                <ul class="space-y-2 text-xs text-slate-400">
+                    <li><button data-tab="senarai" class="hover:text-kelantan-gold">Iklan Jawatan Kosong</button></li>
+                    <li><button data-tab="mohon" class="hover:text-kelantan-gold">Borang Permohonan Online</button></li>
+                    <li><button data-tab="semak" class="hover:text-kelantan-gold">Semakan Status Permohonan</button></li>
+                    <li><button data-tab="panduan" class="hover:text-kelantan-gold">Syarat &amp; Peraturan Pelantikan</button></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-bold text-base mb-3">Meja Bantuan Perjawatan</h4>
+                <p class="text-xs text-slate-400 mb-2">Sebarang pertanyaan teknikal atau syarat permohonan:</p>
+                <p class="text-xs"><i class="fas fa-phone-alt text-kelantan-gold mr-2"></i>09-786 6222 (Samb. 114 / 118)</p>
+                <p class="text-xs mt-1"><i class="fas fa-envelope text-kelantan-gold mr-2"></i>perjawatan@mdpp.gov.my</p>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto border-t border-slate-800 mt-8 pt-6 text-center text-xs text-slate-500">
+            &copy; 2026 Hak Cipta Terpelihara Majlis Daerah Pasir Puteh (MDPP). Paparan terbaik menggunakan pelayar moden.
+        </div>
+    </footer>
+
+</body>
+</html>
