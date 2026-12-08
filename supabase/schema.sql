@@ -70,15 +70,49 @@ create table if not exists public.permohonan (
   -- pengalaman & dokumen
   pengalaman     jsonb not null default '[]',
   dokumen        jsonb not null default '{}',   -- storage paths in bucket 'dokumen'
-  -- pengurusan (HR edits these two columns in the Table Editor)
-  status         text not null default 'PERMOHONAN DITERIMA'
+  -- pengurusan: status is internal progress; keputusan is the applicant-visible decision.
+  status   text not null default 'DALAM PROSES TAPISAN',
                  check (status in ('PERMOHONAN DITERIMA','DALAM PROSES TAPISAN',
                                    'DIPANGGIL TEMU DUGA','DITAWARKAN','TIDAK BERJAYA')),
+  keputusan      boolean default null,         -- NULL = pending, TRUE = accepted, FALSE = rejected
   catatan        text not null default '',
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now(),
   -- one application per person per advertisement
   constraint permohonan_ic_iklan_key unique (ic, iklan_id)
+);
+
+-- Add the decision field once and preserve clear past decisions on existing projects.
+do $$
+begin
+  if not exists (
+    select 1 from information_schema.columns
+     where table_schema = 'public'
+       and table_name = 'permohonan'
+       and column_name = 'keputusan'
+  ) then
+    alter table public.permohonan add column keputusan boolean;
+    update public.permohonan
+       set keputusan = case
+         when status = 'DITAWARKAN' then true
+         when status = 'TIDAK BERJAYA' then false
+         else null
+       end;
+  end if;
+end $$;
+alter table public.permohonan alter column status set default 'DALAM PROSES TAPISAN';
+comment on column public.permohonan.keputusan is
+  'NULL means under review; TRUE means accepted; FALSE means rejected.';
+
+create table if not exists public.interview_email_log (
+  event_key      text primary key,
+  application_id uuid not null references public.permohonan(id) on delete cascade,
+  status         text not null check (status in ('sending','sent','failed')),
+  attempt_count  int not null default 1,
+  sent_at        timestamptz,
+  last_error     text,
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now()
 );
 
 create index if not exists permohonan_status_idx  on public.permohonan (status);
@@ -97,6 +131,7 @@ create trigger permohonan_updated_at before update on public.permohonan
 alter table public.iklan      enable row level security;
 alter table public.jawatan    enable row level security;
 alter table public.permohonan enable row level security;
+alter table public.interview_email_log enable row level security;
 
 -- Public may only READ active adverts & active positions.
 drop policy if exists "public read iklan"   on public.iklan;
@@ -106,6 +141,8 @@ create policy "public read jawatan" on public.jawatan for select to anon, authen
 
 -- permohonan: NO policies for anon/authenticated  =>  no direct access at all.
 revoke all on public.permohonan from anon, authenticated;
+revoke all on public.interview_email_log from public, anon, authenticated;
+grant all on public.interview_email_log to service_role;
 revoke all on public.iklan, public.jawatan from anon, authenticated;
 grant select on public.iklan, public.jawatan to anon, authenticated;
 
@@ -270,7 +307,14 @@ set search_path = public, pg_temp
 as $$
 declare r record;
 begin
-  select pm.ref_no, pm.nama, pm.status, pm.catatan, pm.created_at,
+  select pm.ref_no, pm.nama,
+         case
+           when pm.keputusan is true then 'Permohonan diterima'
+           when pm.keputusan is false then 'Permohonan ditolak'
+           when pm.status = 'DIPANGGIL TEMU DUGA' then 'Dipanggil temu duga'
+           else 'Permohonan sedang diproses'
+         end as status,
+         pm.catatan, pm.created_at,
          j.tajuk || ' (' || j.gred || ')' as jawatan
     into r
     from public.permohonan pm
@@ -287,6 +331,31 @@ revoke all on function public.hantar_permohonan(jsonb) from public;
 revoke all on function public.semak_status(text, text) from public;
 grant execute on function public.hantar_permohonan(jsonb) to anon, authenticated;
 grant execute on function public.semak_status(text, text) to anon, authenticated;
+
+create or replace function public.claim_interview_email(p_event_key text, p_application_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare v_claimed boolean := false;
+begin
+  insert into public.interview_email_log (event_key, application_id, status)
+  values (p_event_key, p_application_id, 'sending')
+  on conflict (event_key) do update
+     set status = 'sending',
+         attempt_count = public.interview_email_log.attempt_count + 1,
+         last_error = null,
+         updated_at = now()
+   where public.interview_email_log.status = 'failed'
+      or (public.interview_email_log.status = 'sending'
+          and public.interview_email_log.updated_at < now() - interval '10 minutes')
+  returning true into v_claimed;
+  return coalesce(v_claimed, false);
+end $$;
+
+revoke all on function public.claim_interview_email(text, uuid) from public, anon, authenticated;
+grant execute on function public.claim_interview_email(text, uuid) to service_role;
 
 -- ---------- 5. Private storage bucket for documents -------------------------
 

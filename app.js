@@ -555,10 +555,15 @@ async function submitApplication(e) {
     }
 
     // 2. save the application (validated again on the server)
-    const { data, error } = await supabaseClient.rpc('hantar_permohonan', { p: collectPayload(submissionId, docPaths) })
+    const application = collectPayload(submissionId, docPaths)
+    const { data, error } = await supabaseClient.rpc('hantar_permohonan', { p: application })
     if (error) throw error
 
-    showReceipt(data)
+    const uploadedFiles = $$('.doc-input').map((input) => ({
+      type: input.dataset.doc,
+      name: input.files?.[0]?.name || '',
+    }))
+    showReceipt(data, application, uploadedFiles)
     $('#application-form').reset()
     $('#spm-subjects-container').innerHTML = ''
     $('#experience-container').innerHTML = ''
@@ -578,23 +583,78 @@ async function submitApplication(e) {
 
 let lastReceipt = null
 
-function showReceipt(r) {
-  lastReceipt = { ref: r.ref_no, ic: $('#input-ic').value }
-  const line = (k, v, extra = 'font-bold text-slate-900') =>
-    `<div class="flex justify-between gap-4"><span class="text-slate-500">${k}</span><span class="${extra} text-right">${esc(v)}</span></div>`
+function showReceipt(r, application, uploadedFiles) {
+  lastReceipt = { ref: r.ref_no, ic: application.ic }
+  const field = (label, value) => `
+    <div class="report-field">
+      <span class="text-xs text-slate-500">${esc(label)}</span>
+      <strong class="text-sm text-slate-900">${esc(value || '–')}</strong>
+    </div>`
+  const section = (title, content) => `
+    <section class="report-section bg-white border border-slate-200 rounded-xl p-4">
+      <h3 class="report-section-title text-sm font-bold text-kelantan-darkred uppercase border-b border-slate-200 pb-2 mb-3">${esc(title)}</h3>
+      ${content}
+    </section>`
+  const subjects = application.spm_lain.length
+    ? `<table class="report-table text-sm"><thead><tr><th>Subjek</th><th>Gred</th></tr></thead><tbody>${application.spm_lain.map((subject) => `<tr><td>${esc(subject.subjek)}</td><td>${esc(subject.gred)}</td></tr>`).join('')}</tbody></table>`
+    : '<p class="text-sm text-slate-500">Tiada subjek tambahan direkodkan.</p>'
+  const experiences = application.pengalaman.length
+    ? `<table class="report-table text-sm"><thead><tr><th>Majikan / Jabatan</th><th>Jawatan</th><th>Tempoh</th></tr></thead><tbody>${application.pengalaman.map((job) => `<tr><td>${esc(job.majikan)}</td><td>${esc(job.jawatan)}</td><td>${esc(job.tempoh)}</td></tr>`).join('')}</tbody></table>`
+    : '<p class="text-sm text-slate-500">Tiada pengalaman kerja direkodkan.</p>'
+  const documentLabels = {
+    ic: 'Kad Pengenalan & Sijil Lahir',
+    sijil: 'Sijil SPM / Diploma / Ijazah',
+    gambar: 'Gambar berukuran pasport',
+    resume: 'Resume & sijil kokurikulum',
+  }
+  const documents = uploadedFiles
+    .map((file) => `<tr><td>${esc(documentLabels[file.type])}</td><td>${esc(file.name || 'Tidak dimuat naik (pilihan)')}</td></tr>`)
+    .join('')
+
   $('#receipt-content').innerHTML = `
-    <div class="text-center border-b pb-3">
-      <p class="font-extrabold text-slate-900 uppercase">Majlis Daerah Pasir Puteh</p>
-      <p class="text-xs text-slate-500">Slip Akuan Penerimaan Permohonan Jawatan Kosong</p>
-    </div>
-    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
-      ${line('No. Rujukan Rasmi:', r.ref_no, 'font-extrabold text-kelantan-red text-sm')}
-      ${line('Nama Pemohon:', $('#input-nama').value.trim().toUpperCase())}
-      ${line('No. Kad Pengenalan:', $('#input-ic').value)}
-      ${line('Jawatan Dipohon:', r.jawatan)}
-      ${line('Tarikh & Masa Hantar:', fmtDateTime(r.tarikh_hantar))}
-    </div>
-    <p class="text-[11px] text-slate-500 text-center">Simpan No. Rujukan ini. Ia diperlukan bersama No. Kad Pengenalan untuk menyemak status permohonan.</p>`
+    <article id="print-report" class="space-y-4">
+      <header class="report-header flex items-center gap-4 border-b border-slate-300 pb-4">
+        <img src="images/mdpp-logo.jpeg" alt="Logo Majlis Daerah Pasir Puteh" class="w-14 h-14 object-contain">
+        <div>
+          <h2 class="font-extrabold text-slate-900 uppercase">Majlis Daerah Pasir Puteh</h2>
+          <p class="text-sm text-slate-600">Laporan Permohonan Jawatan Kosong</p>
+        </div>
+      </header>
+      <section class="report-summary bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <div class="report-grid">
+          ${field('No. Rujukan Rasmi', r.ref_no)}
+          ${field('Tarikh & Masa Hantar', fmtDateTime(r.tarikh_hantar))}
+          ${field('Nama Pemohon', application.nama.toUpperCase())}
+          ${field('No. Kad Pengenalan', application.ic)}
+        </div>
+      </section>
+      ${section('A. Pilihan Jawatan', `<div class="report-grid">${field('Pilihan Pertama', selectedText('#input-jawatan-1'))}${field('Pilihan Kedua', selectedText('#input-jawatan-2'))}</div>`)}
+      ${section('B. Maklumat Peribadi', `<div class="report-grid">
+        ${field('Tarikh Lahir', $('#input-dob').value)}
+        ${field('Umur pada tarikh tutup iklan', $('#input-umur').value)}
+        ${field('Jantina', application.jantina)}
+        ${field('Negeri Kelahiran', application.negeri_lahir)}
+        ${field('No. Telefon', application.telefon)}
+        ${field('E-mel', application.emel)}
+        ${field('Alamat Surat-Menyurat', application.alamat)}
+        ${field('Lesen Memandu', application.lesen.join(', ') || 'Tiada')}
+        ${field('Status Perkhidmatan Awam', application.status_awam)}
+      </div>`)}
+      ${section('C. Keputusan SPM / SVM', `<div class="report-grid mb-3">
+        ${field('Tahun Peperiksaan', application.spm_tahun)}
+        ${field('Bahasa Melayu', `Gred ${application.spm_bm}`)}
+        ${field('Sejarah', `Gred ${application.spm_sejarah}`)}
+      </div><h4 class="text-xs font-bold uppercase text-slate-700 mb-2">Subjek Lain</h4>${subjects}`)}
+      ${section('D. Kelayakan Pengajian Tinggi', `<div class="report-grid">
+        ${field('Tahap Kelayakan', application.ipt_tahap)}
+        ${field('Institusi / Universiti', application.ipt_nama)}
+        ${field('Bidang Pengkhususan', application.ipt_bidang)}
+        ${field('CGPA / Purata Nilai Gred', application.ipt_cgpa)}
+      </div>`)}
+      ${section('E. Pengalaman Kerja', experiences)}
+      ${section('F. Dokumen Sokongan', `<table class="report-table text-sm"><thead><tr><th>Jenis Dokumen</th><th>Nama Fail</th></tr></thead><tbody>${documents}</tbody></table>`)}
+      <p class="text-xs text-slate-500 text-center">Salinan maklumat yang dihantar melalui Sistem e-Perjawatan MDPP. Simpan No. Rujukan untuk menyemak status permohonan.</p>
+    </article>`
   $('#receipt-modal').classList.remove('hidden')
 }
 
@@ -611,11 +671,16 @@ function closeReceipt() {
 /* ------------------------------------------------------------------ status check */
 
 const STATUS_STYLE = {
+  'Permohonan sedang diproses': 'bg-amber-100 text-amber-800 border-amber-300',
+  'Dipanggil temu duga': 'bg-blue-100 text-blue-800 border-blue-300',
+  'Permohonan diterima': 'bg-emerald-100 text-emerald-800 border-emerald-300',
+  'Permohonan ditolak': 'bg-red-100 text-red-800 border-red-300',
   'PERMOHONAN DITERIMA': 'bg-blue-100 text-blue-800 border-blue-300',
   'DALAM PROSES TAPISAN': 'bg-amber-100 text-amber-800 border-amber-300',
   'DIPANGGIL TEMU DUGA': 'bg-emerald-100 text-emerald-800 border-emerald-300',
   DITAWARKAN: 'bg-emerald-100 text-emerald-800 border-emerald-300',
   'TIDAK BERJAYA': 'bg-slate-200 text-slate-700 border-slate-300',
+  DEFAULT: 'bg-slate-200 text-slate-700 border-slate-300',
 }
 
 async function checkStatus(e) {
@@ -653,7 +718,7 @@ async function checkStatus(e) {
           <span class="text-xs text-slate-500 block">No. Rujukan: <strong>${esc(data.ref_no)}</strong></span>
           <h3 class="text-lg font-extrabold text-slate-900">${esc(data.nama)}</h3>
         </div>
-        <span class="px-4 py-1.5 rounded-full text-xs font-extrabold border ${STATUS_STYLE[data.status] || STATUS_STYLE['TIDAK BERJAYA']}">${esc(data.status)}</span>
+        <span class="px-4 py-1.5 rounded-full text-xs font-extrabold border ${STATUS_STYLE[data.status] || STATUS_STYLE.DEFAULT}">${esc(data.status)}</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         <div><span class="text-xs text-slate-500 block">Jawatan Dipohon:</span><span class="font-bold text-slate-800">${esc(data.jawatan)}</span></div>

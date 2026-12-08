@@ -6,8 +6,34 @@
 
 button:not(:disabled) { cursor: pointer; }
 
-/* Printing: only the receipt slip is printed */
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.report-field { overflow-wrap: anywhere; }
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.report-table th,
+.report-table td {
+  border: 1px solid #cbd5e1;
+  padding: 0.4rem 0.55rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+@media (max-width: 640px) {
+  .report-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Printing: only the application report is printed */
 @media print {
+  @page { size: A4; margin: 14mm; }
   body { background: white !important; }
   body > *:not(#receipt-modal) { display: none !important; }
   #receipt-modal {
@@ -17,6 +43,16 @@ button:not(:disabled) { cursor: pointer; }
     padding: 0 !important;
     backdrop-filter: none !important;
   }
-  #receipt-modal > div { box-shadow: none !important; max-height: none !important; overflow: visible !important; }
+  #receipt-modal > div {
+    width: 100% !important;
+    max-width: none !important;
+    box-shadow: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  #receipt-content { padding: 0 !important; font-size: 10pt !important; }
+  .report-section-title { break-after: avoid; }
+  .report-field,
+  .report-table tr { break-inside: avoid; }
   .no-print { display: none !important; }
 }

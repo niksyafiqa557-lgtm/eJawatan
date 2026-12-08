@@ -47,9 +47,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
                 <button type="button" data-tab="senarai" class="flex items-center space-x-3.5 text-left" aria-label="Laman utama">
-                    <div class="w-12 h-12 rounded-xl bg-linear-to-br from-kelantan-red to-kelantan-darkred flex items-center justify-center shadow-md border-2 border-kelantan-gold">
-                        <i class="fas fa-shield-alt text-kelantan-gold text-2xl"></i>
-                    </div>
+                    <img src="images/mdpp-logo.jpeg" alt="Logo Majlis Daerah Pasir Puteh" class="w-12 h-12 rounded-xl object-contain bg-white shadow-md border-2 border-kelantan-gold">
                     <div>
                         <span class="text-[11px] font-bold uppercase tracking-wider text-kelantan-red block">Sistem e-Perjawatan</span>
                         <span class="block text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">MAJLIS DAERAH PASIR PUTEH</span>
@@ -508,17 +506,17 @@
         </div>
     </div>
 
-    <!-- MODAL: SLIP PENGESAHAN -->
+    <!-- MODAL: LAPORAN PERMOHONAN -->
     <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
-        <div class="bg-white rounded-2xl max-w-xl w-full max-h-[95vh] overflow-y-auto shadow-2xl">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[95vh] overflow-y-auto shadow-2xl">
             <div class="bg-emerald-600 text-white p-6 text-center no-print">
                 <div class="w-14 h-14 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl"><i class="fas fa-check"></i></div>
                 <h3 id="receipt-title" class="text-xl font-extrabold">Permohonan Berjaya Dihantar!</h3>
-                <p class="text-emerald-100 text-xs mt-1">Sila simpan atau cetak slip ini. Anda memerlukan No. Rujukan untuk menyemak status.</p>
+                <p class="text-emerald-100 text-xs mt-1">Cetak atau simpan laporan ini sebagai PDF. Simpan No. Rujukan untuk menyemak status.</p>
             </div>
             <div class="p-6 space-y-4 text-sm" id="receipt-content"></div>
             <div class="px-6 py-4 bg-slate-50 border-t flex justify-between items-center no-print">
-                <button type="button" id="print-btn" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-4 py-2 rounded-xl text-xs"><i class="fas fa-print mr-1.5"></i>Cetak Slip</button>
+                <button type="button" id="print-btn" aria-label="Cetak laporan permohonan" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-4 py-2 rounded-xl text-xs"><i class="fas fa-print mr-1.5"></i>Cetak Laporan</button>
                 <button type="button" id="receipt-done-btn" class="bg-kelantan-red hover:bg-kelantan-darkred text-white font-bold px-5 py-2 rounded-xl text-xs">Selesai &amp; Semak Status</button>
             </div>
         </div>
